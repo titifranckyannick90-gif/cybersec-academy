@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKYLER SNOBER // CyberSec Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════
+     TOKENS & RESET
+  ═══════════════════════════════════════════ */
+  :root {
+    --bg:        #06060c;
+    --bg2:       #0d0d1a;
+    --bg3:       #111128;
+    --green:     #00ff41;
+    --green2:    #00cc33;
+    --cyan:      #00d4ff;
+    --violet:    #9b30ff;
+    --red:       #ff2d55;
+    --orange:    #ff9f0a;
+    --text:      #c8d8e8;
+    --text-dim:  #5a7a8a;
+    --border:    rgba(0,212,255,0.15);
+    --glow-g:    0 0 20px rgba(0,255,65,0.5);
+    --glow-c:    0 0 20px rgba(0,212,255,0.5);
+    --glow-v:    0 0 20px rgba(155,48,255,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--green); color: #000; }
+
+  /* ═══════════════════════════════════════════
+     CANVAS MATRIX BACKGROUND
+  ═══════════════════════════════════════════ */
+  #matrix-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.07;
+    pointer-events: none;
+  }
+
+  /* ═══════════════════════════════════════════
+     SCANLINES OVERLAY
+  ═══════════════════════════════════════════ */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* ═══════════════════════════════════════════
+     NAV
+  ═══════════════════════════════════════════ */
+  nav {
+    position: fixed;
+    top: 0; width: 100%;
+    z-index: 1000;
+    background: rgba(6,6,12,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: var(--glow-g);
+    letter-spacing: 0.2em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--cyan); }
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); text-shadow: var(--glow-c); }
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--green);
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity:1; box-shadow: 0 0 6px var(--green); }
+    50% { opacity:0.4; box-shadow: none; }
+  }
+
+  /* ═══════════════════════════════════════════
+     HERO
+  ═══════════════════════════════════════════ */
+  #hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 2rem 4rem;
+    overflow: hidden;
+  }
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--cyan);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.2rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-title .line1 { color: #fff; }
+  .hero-title .line2 {
+    background: linear-gradient(90deg, var(--green), var(--cyan), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradShift 3s linear infinite;
+    background-size: 200%;
+  }
+  @keyframes gradShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-terminal {
+    background: rgba(0,255,65,0.05);
+    border: 1px solid rgba(0,255,65,0.25);
+    border-radius: 8px;
+    padding: 1.2rem 2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--green);
+    text-align: left;
+    max-width: 540px;
+    margin: 0 auto 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+    position: relative;
+  }
+  .terminal-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 0.8rem;
+  }
+  .tbar { width:12px;height:12px;border-radius:50%; }
+  .tbar.r{background:#ff5f57;} .tbar.y{background:#febc2e;} .tbar.g{background:#28c840;}
+  .terminal-line { display: flex; gap: 0.5rem; line-height: 1.8; }
+  .terminal-prompt { color: var(--cyan); }
+  .terminal-typed { overflow: hidden; white-space: nowrap; border-right: 2px solid var(--green); }
+  .type1 { animation: typing 2s steps(38,end) 1.5s both, blink 0.7s step-end 3.5s infinite; width:0; }
+  .type2 { animation: typing 1.5s steps(28,end) 3.6s both, blink 0.7s step-end 5.2s infinite; width:0; }
+  .type3 { animation: typing 1.8s steps(32,end) 5.3s both, blink 0.7s step-end 7.2s infinite; width:0; }
+  @keyframes typing { from{width:0} to{width:100%} }
+  @keyframes blink { 50%{border-color:transparent} }
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.1s forwards;
+  }
+  .btn-primary {
+    background: var(--green);
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    padding: 0.85rem 2rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(0,255,65,0.4);
+  }
+  .btn-primary:hover { background: #fff; box-shadow: 0 0 40px rgba(0,255,65,0.7); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--cyan);
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    padding: 0.85rem 2rem;
+    border: 1px solid var(--cyan);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(0,212,255,0.1); box-shadow: var(--glow-c); transform: translateY(-2px); }
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    animation: float 2s ease-in-out infinite;
+  }
+  .scroll-arrow { color: var(--green); font-size: 1.2rem; }
+  @keyframes float { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ═══════════════════════════════════════════
+     STATS BAR
+  ═══════════════════════════════════════════ */
+  .stats-bar {
+    position: relative;
+    z-index: 1;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: var(--glow-g);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  /* ═══════════════════════════════════════════
+     SECTIONS COMMUNES
+  ═══════════════════════════════════════════ */
+  section { position: relative; z-index: 1; }
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+  .section-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--cyan);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-eyebrow::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--cyan);
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+  .section-desc {
+    color: var(--text-dim);
+    max-width: 600px;
+    margin-bottom: 3rem;
+    font-size: 1rem;
+  }
+
+  /* ═══════════════════════════════════════════
+     MODULE GRID (SOMMAIRE)
+  ═══════════════════════════════════════════ */
+  #modules { background: var(--bg); }
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .module-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    text-decoration: none;
+    display: block;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .module-card.visible {
+    animation: cardIn 0.5s ease forwards;
+  }
+  @keyframes cardIn {
+    to { opacity:1; transform:translateY(0); }
+  }
+  .module-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(0,255,65,0.04));
+    transition: opacity 0.3s;
+  }
+  .module-card:hover { border-color: var(--green); transform: translateY(-4px); box-shadow: var(--glow-g); }
+  .module-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    margin-bottom: 0.8rem;
+  }
+  .module-icon {
+    font-size: 2rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+  .module-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 0.5rem;
+  }
+  .module-desc { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+  .module-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    letter-spacing: 0.1em;
+  }
+  .tag-beginner { background: rgba(0,255,65,0.1); color: var(--green); border: 1px solid rgba(0,255,65,0.3); }
+  .tag-intermediate { background: rgba(255,159,10,0.1); color: var(--orange); border: 1px solid rgba(255,159,10,0.3); }
+  .tag-advanced { background: rgba(255,45,85,0.1); color: var(--red); border: 1px solid rgba(255,45,85,0.3); }
+
+  /* ═══════════════════════════════════════════
+     CONTENT SECTIONS (cours)
+  ═══════════════════════════════════════════ */
+  .cours-section { background: var(--bg2); border-top: 1px solid var(--border); }
+  .cours-section:nth-child(even) { background: var(--bg3); }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  @media(max-width:768px){ .content-grid { grid-template-columns:1fr; } }
+
+  .info-block {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .info-block-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: var(--cyan);
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+  .info-block p, .info-block li { font-size: 0.95rem; color: var(--text); line-height: 1.7; }
+  .info-block ul { padding-left: 1.2rem; }
+  .info-block li { margin-bottom: 0.4rem; }
+  .info-block li::marker { color: var(--green); }
+
+  .code-block {
+    background: #080810;
+    border: 1px solid rgba(0,255,65,0.2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--green);
+    line-height: 1.8;
+    overflow-x: auto;
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+  .code-block .cb-label {
+    position: absolute;
+    top: 0.6rem; right: 0.8rem;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+  }
+  .code-block .c-comment { color: var(--text-dim); }
+  .code-block .c-cmd { color: var(--cyan); }
+  .code-block .c-flag { color: var(--orange); }
+  .code-block .c-arg { color: var(--violet); }
+  .code-block .c-out { color: #7fff9a; }
+
+  .alert-box {
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+  .alert-box.warn { background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.3); color: var(--orange); }
+  .alert-box.danger { background: rgba(255,45,85,0.08); border: 1px solid rgba(255,45,85,0.3); color: var(--red); }
+  .alert-box.info { background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.25); color: var(--cyan); }
+  .alert-box.success { background: rgba(0,255,65,0.06); border: 1px solid rgba(0,255,65,0.25); color: var(--green); }
+  .alert-icon { font-size: 1.2rem; flex-shrink:0; line-height:1.4; }
+  .alert-text { line-height: 1.6; }
+
+  /* ═══════════════════════════════════════════
+     PHASE TAGS / PROCESS
+  ═══════════════════════════════════════════ */
+  .phases {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .phase {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    padding: 1rem 1.2rem;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    border-left: 3px solid var(--green);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .phase:hover { border-left-color: var(--cyan); background: rgba(0,212,255,0.04); }
+  .phase-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--green);
+    flex-shrink: 0;
+    min-width: 2rem;
+  }
+  .phase-body {}
+  .phase-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+  .phase-text { font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+
+  /* ═══════════════════════════════════════════
+     OUTILS GRID
+  ═══════════════════════════════════════════ */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .tool-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .tool-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .tool-card:hover { border-color: var(--green); transform: translateY(-3px); }
+  .tool-card:hover::after { transform: scaleX(1); }
+  .tool-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--green);
+    margin-bottom: 0.4rem;
+  }
+  .tool-cat {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--violet);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .tool-desc { font-size: 0.82rem; color: var(--text-dim); line-height: 1.5; }
+
+  /* ═══════════════════════════════════════════
+     SKILL BARS
+  ═══════════════════════════════════════════ */
+  .skill-bars { display: flex; flex-direction: column; gap: 1rem; }
+  .skill-row { }
+  .skill-header { display:flex; justify-content:space-between; margin-bottom:0.4rem; }
+  .skill-label { font-family:'Share Tech Mono',monospace; font-size:0.8rem; color:var(--text); }
+  .skill-pct { font-family:'Share Tech Mono',monospace; font-size:0.8rem; color:var(--green); }
+  .skill-track {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .skill-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.22,1,0.36,1);
+    box-shadow: 0 0 10px rgba(0,255,65,0.6);
+  }
+
+  /* ═══════════════════════════════════════════
+     CHEATSHEET TABLE
+  ═══════════════════════════════════════════ */
+  .cheat-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+  }
+  .cheat-table th {
+    background: rgba(0,212,255,0.1);
+    color: var(--cyan);
+    padding: 0.7rem 1rem;
+    text-align: left;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid rgba(0,212,255,0.2);
+  }
+  .cheat-table td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .cheat-table tr:hover td { background: rgba(0,255,65,0.03); }
+  .cheat-table .cmd { color: var(--green); }
+  .cheat-table .desc { color: var(--text-dim); }
+
+  /* ═══════════════════════════════════════════
+     QUIZ SECTION
+  ═══════════════════════════════════════════ */
+  #quiz { background: var(--bg); }
+  .quiz-container {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2.5rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  .quiz-progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .quiz-question {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: #fff;
+    margin-bottom: 1.8rem;
+    line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.5rem; }
+  .quiz-option {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .quiz-option:hover { border-color: var(--cyan); background: rgba(0,212,255,0.05); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(0,255,65,0.1); color: var(--green); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(255,45,85,0.1); color: var(--red); }
+  .quiz-option.disabled { cursor: default; }
+  .option-letter {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    width: 1.5rem;
+    flex-shrink: 0;
+  }
+  .quiz-feedback {
+    min-height: 2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .quiz-next {
+    background: var(--green);
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+  }
+  .quiz-next:hover { background: #fff; }
+  .quiz-score {
+    text-align: center;
+    padding: 2rem;
+  }
+  .score-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: var(--glow-g);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .score-label { font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: var(--text-dim); letter-spacing: 0.2em; }
+
+  /* ═══════════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════════ */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: var(--glow-g);
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .footer-text { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.15em; line-height: 2; }
+  .footer-links { display:flex; justify-content:center; gap:2rem; margin:1.5rem 0; flex-wrap:wrap; }
+  .footer-links a { font-family:'Share Tech Mono',monospace; font-size:0.7rem; color:var(--text-dim); text-decoration:none; letter-spacing:0.1em; transition:color 0.2s; }
+  .footer-links a:hover { color: var(--cyan); }
+
+  /* ═══════════════════════════════════════════
+     AUDIO CONTROL
+  ═══════════════════════════════════════════ */
+  #audio-ctrl {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 9999;
+    background: rgba(6,6,12,0.9);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 48px; height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-size: 1.2rem;
+  }
+  #audio-ctrl:hover { border-color: var(--green); box-shadow: var(--glow-g); }
+  #audio-ctrl.muted { opacity: 0.5; }
+
+  /* ═══════════════════════════════════════════
+     GLITCH EFFECT (title)
+  ═══════════════════════════════════════════ */
+  .glitch {
+    position: relative;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    background: inherit;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .glitch::before {
+    left: 2px;
+    text-shadow: -2px 0 var(--red);
+    clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+    animation: glitch-a 3s infinite linear;
+  }
+  .glitch::after {
+    left: -2px;
+    text-shadow: 2px 0 var(--cyan);
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    animation: glitch-b 3s infinite linear;
+  }
+  @keyframes glitch-a {
+    0%,90%,100%{clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);transform:translate(0)}
+    92%{clip-path:polygon(0 10%,100% 10%,100% 20%,0 20%);transform:translate(-2px,0)}
+    94%{clip-path:polygon(0 70%,100% 70%,100% 85%,0 85%);transform:translate(2px,0)}
+    96%{clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);transform:translate(0)}
+  }
+  @keyframes glitch-b {
+    0%,90%,100%{clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);transform:translate(0)}
+    91%{clip-path:polygon(0 40%,100% 40%,100% 55%,0 55%);transform:translate(2px,0)}
+    93%{clip-path:polygon(0 80%,100% 80%,100% 95%,0 95%);transform:translate(-2px,0)}
+    95%{clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);transform:translate(0)}
+  }
+
+  /* ═══════════════════════════════════════════
+     SCROLL REVEAL
+  ═══════════════════════════════════════════ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ═══════════════════════════════════════════
+     PARTICLES (floating bits)
+  ═══════════════════════════════════════════ */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(0,255,65,0.15);
+    animation: particleDrift linear infinite;
+  }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE MISC
+  ═══════════════════════════════════════════ */
+  @media(max-width:900px){
+    .nav-links { display:none; }
+    .stats-bar { gap: 2rem; }
+  }
+  @media(max-width:600px){
+    .hero-terminal { font-size: 0.72rem; padding: 1rem; }
+    .section-inner { padding: 3.5rem 1.2rem; }
+    .quiz-container { padding: 1.5rem; }
+  }
+
+  /* Section backgrounds hexgrid */
+  .hex-bg {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V17L28 1l28 16v33L28 66zm0 34L0 84V51l28 15 28-15v33L28 100z' fill='none' stroke='%2300d4ff' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  /* Neon divider */
+  .neon-div {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    margin: 0;
+    opacity: 0.4;
+  }
+
+  /* Section badge */
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--bg);
+    background: var(--green);
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<!-- MATRIX CANVAS -->
+<canvas id="matrix-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">CYBER<span>SEC</span></a>
+  <ul class="nav-links">
+    <li><a href="#modules">MODULES</a></li>
+    <li><a href="#fondamentaux">BASES</a></li>
+    <li><a href="#recon">RECON</a></li>
+    <li><a href="#outils">OUTILS</a></li>
+    <li><a href="#quiz">QUIZ</a></li>
+  </ul>
+  <div class="nav-status">
+    <div class="nav-dot"></div>
+    SYSTÈME ACTIF
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">// COURS COMPLET · ÉDITION 2026 · BY SKYLER SNOBER</div>
+  <h1 class="hero-title">
+    <div class="line1">MAÎTRISE LA</div>
+    <div class="line2 glitch" data-text="CYBERSÉCURITÉ">CYBERSÉCURITÉ</div>
+  </h1>
+  <p class="hero-subtitle">De zéro à pentesteur — un cours complet sur les bases de la cybersécurité et du hacking éthique, conçu pour les esprits curieux.</p>
+  <div class="hero-terminal">
+    <div class="terminal-bar">
+      <div class="tbar r"></div><div class="tbar y"></div><div class="tbar g"></div>
+    </div>
+    <div class="terminal-line"><span class="terminal-prompt">root@kali:~$</span><span class="terminal-typed type1">whoami &amp;&amp; hostname</span></div>
+    <div class="terminal-line"><span style="color:#7fff9a">skyler-snober · kali-linux</span></div>
+    <div class="terminal-line"><span class="terminal-prompt">root@kali:~$</span><span class="terminal-typed type2">nmap -sV target.com</span></div>
+    <div class="terminal-line"><span style="color:#7fff9a">Starting Nmap 7.94 ...</span></div>
+    <div class="terminal-line"><span class="terminal-prompt">root@kali:~$</span><span class="terminal-typed type3">gobuster dir -u target.com</span></div>
+  </div>
+  <div class="hero-cta">
+    <a href="#modules" class="btn-primary">COMMENCER LE COURS</a>
+    <a href="#quiz" class="btn-secondary">TESTER MES BASES</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-arrow">↓</div>
+    SCROLL
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-num" data-count="12">0</span><span class="stat-label">MODULES</span></div>
+  <div class="stat-item"><span class="stat-num" data-count="40">0</span><span class="stat-label">OUTILS COUVERTS</span></div>
+  <div class="stat-item"><span class="stat-num" data-count="200">0</span><span class="stat-label">COMMANDES</span></div>
+  <div class="stat-item"><span class="stat-num" data-count="15">0</span><span class="stat-label">QUIZ</span></div>
+</div>
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="section-inner">
+    <div class="section-eyebrow">SOMMAIRE DU COURS</div>
+    <h2 class="section-title">12 MODULES ESSENTIELS</h2>
+    <p class="section-desc">Du réseau aux exploits, chaque module couvre une compétence clé du pentesteur éthique.</p>
+    <div class="module-grid">
+      <a href="#fondamentaux" class="module-card"><div class="module-num">MODULE 01</div><span class="module-icon">🛡️</span><div class="module-name">FONDAMENTAUX</div><div class="module-desc">CIA Triad, terminologie, types d'attaques, cadre légal et éthique.</div><span class="module-tag tag-beginner">DÉBUTANT</span></a>
+      <a href="#recon" class="module-card"><div class="module-num">MODULE 02</div><span class="module-icon">🔍</span><div class="module-name">RECONNAISSANCE</div><div class="module-desc">OSINT, passive vs active recon, Google Dorks, Shodan, Whois, DNS.</div><span class="module-tag tag-beginner">DÉBUTANT</span></a>
+      <a href="#reseau" class="module-card"><div class="module-num">MODULE 03</div><span class="module-icon">🌐</span><div class="module-name">RÉSEAUX & PROTOCOLES</div><div class="module-desc">TCP/IP, OSI, HTTP/S, DNS, DHCP, ARP — bases pour le pentest réseau.</div><span class="module-tag tag-beginner">DÉBUTANT</span></a>
+      <a href="#scanning" class="module-card"><div class="module-num">MODULE 04</div><span class="module-icon">📡</span><div class="module-name">SCANNING & ENUMÉRATION</div><div class="module-desc">Nmap, Netcat, Masscan, enumération de services, bannières, OS detection.</div><span class="module-tag tag-intermediate">INTERMÉDIAIRE</span></a>
+      <a href="#vulns" class="module-card"><div class="module-num">MODULE 05</div><span class="module-icon">⚠️</span><div class="module-name">VULNÉRABILITÉS WEB</div><div class="module-desc">OWASP Top 10 : SQLi, XSS, CSRF, SSRF, IDOR, LFI/RFI, XXE.</div><span class="module-tag tag-intermediate">INTERMÉDIAIRE</span></a>
+      <a href="#exploitation" class="module-card"><div class="module-num">MODULE 06</div><span class="module-icon">💀</span><div class="module-name">EXPLOITATION</div><div class="module-desc">Metasploit, exploits manuels, reverse shells, bind shells, payloads.</div><span class="module-tag tag-intermediate">INTERMÉDIAIRE</span></a>
+      <a href="#post-exploit" class="module-card"><div class="module-num">MODULE 07</div><span class="module-icon">🔑</span><div class="module-name">POST-EXPLOITATION</div><div class="module-desc">Privilege escalation, persistence, pivoting, exfiltration de données.</div><span class="module-tag tag-advanced">AVANCÉ</span></a>
+      <a href="#passwords" class="module-card"><div class="module-num">MODULE 08</div><span class="module-icon">🔐</span><div class="module-name">MOTS DE PASSE</div><div class="module-desc">Hashing, cracking (John, Hashcat), rainbow tables, wordlists, hydra.</div><span class="module-tag tag-intermediate">INTERMÉDIAIRE</span></a>
+      <a href="#wifi" class="module-card"><div class="module-num">MODULE 09</div><span class="module-icon">📶</span><div class="module-name">WIFI & WIRELESS</div><div class="module-desc">WPA2, WPS, handshake capture, Evil Twin, Aircrack-ng.</div><span class="module-tag tag-advanced">AVANCÉ</span></a>
+      <a href="#social" class="module-card"><div class="module-num">MODULE 10</div><span class="module-icon">🎭</span><div class="module-name">SOCIAL ENGINEERING</div><div class="module-desc">Phishing, pretexting, vishing, spear phishing, SET framework.</div><span class="module-tag tag-intermediate">INTERMÉDIAIRE</span></a>
+      <a href="#outils" class="module-card"><div class="module-num">MODULE 11</div><span class="module-icon">🧰</span><div class="module-name">ARSENAL KALI</div><div class="module-desc">Top 40 outils Kali Linux — installation, usage, exemples réels.</div><span class="module-tag tag-beginner">DÉBUTANT</span></a>
+      <a href="#rapport" class="module-card"><div class="module-num">MODULE 12</div><span class="module-icon">📋</span><div class="module-name">RAPPORT & CARRIÈRE</div><div class="module-desc">Rédiger un pentest report, Bug Bounty, certifications, career path.</div><span class="module-tag tag-beginner">DÉBUTANT</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="neon-div"></div>
+
+<!-- MODULE 01 : FONDAMENTAUX -->
+<section id="fondamentaux" class="cours-section hex-bg">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 01</div>
+    <div class="section-eyebrow">LES BASES ABSOLUES</div>
+    <h2 class="section-title reveal">FONDAMENTAUX DE LA CYBERSÉCURITÉ</h2>
+    <div class="content-grid">
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🛡️ LA TRIADE CIA</div>
+          <ul>
+            <li><strong style="color:var(--green)">Confidentialité</strong> — Seules les personnes autorisées accèdent aux données. Ex : chiffrement AES-256.</li>
+            <li><strong style="color:var(--cyan)">Intégrité</strong> — Les données ne sont pas modifiées sans autorisation. Ex : hachage SHA-256, signatures.</li>
+            <li><strong style="color:var(--violet)">Disponibilité</strong> — Les systèmes sont accessibles quand nécessaire. Ex : protection anti-DDoS, backups.</li>
+          </ul>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🎯 TYPES D'ACTEURS</div>
+          <ul>
+            <li><strong style="color:var(--green)">White Hat</strong> — Hacker éthique, travaille avec autorisation.</li>
+            <li><strong style="color:var(--text-dim)">Grey Hat</strong> — Teste sans permission mais sans malveillance.</li>
+            <li><strong style="color:var(--red)">Black Hat</strong> — Cybercriminel, agit illégalement.</li>
+            <li><strong style="color:var(--orange)">Script Kiddie</strong> — Utilise des outils sans comprendre.</li>
+            <li><strong style="color:var(--cyan)">APT</strong> — Advanced Persistent Threat, acteur étatique.</li>
+          </ul>
+        </div>
+        <div class="alert-box danger reveal">
+          <span class="alert-icon">⚖️</span>
+          <div class="alert-text"><strong>CADRE LÉGAL :</strong> Tester un système sans autorisation écrite est <strong>un crime</strong> dans la plupart des pays. Toujours obtenir un écrit (scope, contrat) avant tout pentest. Au Cameroun : loi n°2010/012 sur la cybercriminalité.</div>
+        </div>
+      </div>
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">💡 TERMINOLOGIE ESSENTIELLE</div>
+          <ul>
+            <li><strong>Vulnérabilité</strong> — Faiblesse dans un système.</li>
+            <li><strong>Exploit</strong> — Code/technique qui abuse d'une vulnérabilité.</li>
+            <li><strong>Payload</strong> — Ce qui s'exécute après exploitation.</li>
+            <li><strong>Zero-Day (0day)</strong> — Vulnérabilité inconnue du vendeur.</li>
+            <li><strong>CVE</strong> — Common Vulnerabilities and Exposures (base mondiale).</li>
+            <li><strong>Pentest</strong> — Test d'intrusion autorisé et documenté.</li>
+            <li><strong>Red Team</strong> — Équipe offensive simulant un attaquant.</li>
+            <li><strong>Blue Team</strong> — Équipe défensive (SOC, SIEM, monitoring).</li>
+            <li><strong>IOC</strong> — Indicator of Compromise (traces d'attaque).</li>
+            <li><strong>Attack Surface</strong> — Ensemble des points d'entrée possibles.</li>
+            <li><strong>Threat Model</strong> — Analyse systématique des menaces.</li>
+            <li><strong>Lateral Movement</strong> — Se déplacer dans le réseau post-compromission.</li>
+          </ul>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🔄 CYCLE D'UN PENTEST</div>
+          <div class="phases">
+            <div class="phase"><div class="phase-num">01</div><div class="phase-body"><div class="phase-name">RECONNAISSANCE</div><div class="phase-text">Collecte d'informations passive et active sur la cible.</div></div></div>
+            <div class="phase"><div class="phase-num">02</div><div class="phase-body"><div class="phase-name">SCANNING</div><div class="phase-text">Enumération des ports, services, versions, OS.</div></div></div>
+            <div class="phase"><div class="phase-num">03</div><div class="phase-body"><div class="phase-name">EXPLOITATION</div><div class="phase-text">Exploitation des vulnérabilités identifiées.</div></div></div>
+            <div class="phase"><div class="phase-num">04</div><div class="phase-body"><div class="phase-name">POST-EXPLOITATION</div><div class="phase-text">Escalade, persistance, pivot, exfiltration.</div></div></div>
+            <div class="phase"><div class="phase-num">05</div><div class="phase-body"><div class="phase-name">RAPPORT</div><div class="phase-text">Documentation des findings, recommandations.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 02 : RECONNAISSANCE -->
+<section id="recon" class="cours-section">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 02</div>
+    <div class="section-eyebrow">INTELLIGENCE GATHERING</div>
+    <h2 class="section-title reveal">RECONNAISSANCE & OSINT</h2>
+    <div class="content-grid">
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🔕 PASSIVE RECON (sans contact)</div>
+          <ul>
+            <li><strong>WHOIS</strong> — Infos sur l'enregistrement du domaine.</li>
+            <li><strong>DNS Lookups</strong> — MX, A, AAAA, NS, TXT records.</li>
+            <li><strong>Google Dorks</strong> — Requêtes avancées Google pour trouver des infos sensibles.</li>
+            <li><strong>Shodan</strong> — Moteur de recherche d'appareils connectés.</li>
+            <li><strong>theHarvester</strong> — Emails, subdomains, IPs depuis sources publiques.</li>
+            <li><strong>Maltego</strong> — Cartographie visuelle des relations.</li>
+            <li><strong>LinkedIn/OSINT</strong> — Employés, stack technologique, organigramme.</li>
+          </ul>
+        </div>
+        <div class="code-block reveal">
+          <span class="cb-label">TERMINAL</span>
+<span class="c-comment"># WHOIS lookup</span>
+<span class="c-cmd">whois</span> <span class="c-arg">target.com</span>
+
+<span class="c-comment"># DNS enumeration complète</span>
+<span class="c-cmd">dig</span> <span class="c-flag">ANY</span> <span class="c-arg">target.com</span>
+<span class="c-cmd">nslookup</span> <span class="c-arg">target.com</span>
+
+<span class="c-comment"># theHarvester - OSINT automatisé</span>
+<span class="c-cmd">theHarvester</span> <span class="c-flag">-d</span> <span class="c-arg">target.com</span> <span class="c-flag">-b</span> <span class="c-arg">google,bing,linkedin</span>
+
+<span class="c-comment"># Sublist3r - subdomains</span>
+<span class="c-cmd">sublist3r</span> <span class="c-flag">-d</span> <span class="c-arg">target.com</span> <span class="c-flag">-o</span> <span class="c-arg">subs.txt</span></div>
+      </div>
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">📢 ACTIVE RECON (contact direct)</div>
+          <ul>
+            <li><strong>Ping sweep</strong> — Découverte d'hôtes actifs.</li>
+            <li><strong>Port scanning (Nmap)</strong> — Services exposés.</li>
+            <li><strong>Banner grabbing</strong> — Version des services.</li>
+            <li><strong>Directory brute-force</strong> — Gobuster, Dirb, Feroxbuster.</li>
+            <li><strong>Subdomain enumeration</strong> — DNSrecon, Amass.</li>
+          </ul>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🔍 GOOGLE DORKS ESSENTIELS</div>
+          <div class="code-block" style="margin:0">
+<span class="c-comment"># Fichiers sensibles exposés</span>
+<span class="c-arg">site:target.com filetype:pdf</span>
+<span class="c-arg">site:target.com filetype:sql</span>
+
+<span class="c-comment"># Panels d'admin</span>
+<span class="c-arg">site:target.com inurl:admin</span>
+<span class="c-arg">site:target.com intitle:"login"</span>
+
+<span class="c-comment"># Config files</span>
+<span class="c-arg">site:target.com ext:env OR ext:cfg</span>
+<span class="c-arg">site:target.com "DB_PASSWORD"</span>
+
+<span class="c-comment"># Caméras/devices</span>
+<span class="c-arg">inurl:"/view/index.shtml"</span></div>
+        </div>
+        <div class="alert-box info reveal">
+          <span class="alert-icon">💡</span>
+          <div class="alert-text"><strong>Shodan tip :</strong> <code>hostname:target.com port:22</code> — trouve les serveurs SSH exposés. Shodan est légal car il indexe des données publiquement accessibles.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 03 : RÉSEAUX -->
+<section id="reseau" class="cours-section hex-bg">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 03</div>
+    <div class="section-eyebrow">LA BASE DE TOUT</div>
+    <h2 class="section-title reveal">RÉSEAUX & PROTOCOLES</h2>
+    <div class="content-grid">
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🌐 MODÈLE OSI (7 COUCHES)</div>
+          <ul>
+            <li><strong style="color:var(--red)">7 — Application</strong> : HTTP, FTP, SMTP, DNS</li>
+            <li><strong style="color:var(--orange)">6 — Présentation</strong> : SSL/TLS, chiffrement, encodage</li>
+            <li><strong style="color:var(--orange)">5 — Session</strong> : NetBIOS, RPC, ouverture/fermeture sessions</li>
+            <li><strong style="color:var(--cyan)">4 — Transport</strong> : TCP (fiable), UDP (rapide), ports</li>
+            <li><strong style="color:var(--cyan)">3 — Réseau</strong> : IP, ICMP, routage, sous-réseaux</li>
+            <li><strong style="color:var(--green)">2 — Liaison</strong> : Ethernet, MAC, ARP, switches</li>
+            <li><strong style="color:var(--violet)">1 — Physique</strong> : Câbles, signaux, bits</li>
+          </ul>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🔌 PORTS CRITIQUES À CONNAÎTRE</div>
+          <table class="cheat-table">
+            <tr><th>PORT</th><th>SERVICE</th><th>RISQUE</th></tr>
+            <tr><td class="cmd">21</td><td>FTP</td><td class="desc">Creds en clair</td></tr>
+            <tr><td class="cmd">22</td><td>SSH</td><td class="desc">Brute-force</td></tr>
+            <tr><td class="cmd">23</td><td>Telnet</td><td class="desc">Tout en clair !</td></tr>
+            <tr><td class="cmd">80/443</td><td>HTTP/HTTPS</td><td class="desc">Web attacks</td></tr>
+            <tr><td class="cmd">445</td><td>SMB</td><td class="desc">EternalBlue</td></tr>
+            <tr><td class="cmd">3306</td><td>MySQL</td><td class="desc">SQLi, accès DB</td></tr>
+            <tr><td class="cmd">3389</td><td>RDP</td><td class="desc">BlueKeep, bruteforce</td></tr>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">⚡ TCP VS UDP</div>
+          <ul>
+            <li><strong>TCP</strong> — Connexion établie (3-way handshake: SYN → SYN-ACK → ACK), fiable, ordonné. Utilisé : HTTP, SSH, FTP.</li>
+            <li><strong>UDP</strong> — Sans connexion, rapide, non fiable. Utilisé : DNS, DHCP, jeux, VoIP, streaming.</li>
+            <li><strong>TCP 3-Way Handshake</strong> est utilisé par Nmap pour le scan SYN (-sS) : envoie SYN, reçoit SYN-ACK → port ouvert.</li>
+          </ul>
+        </div>
+        <div class="code-block reveal">
+          <span class="cb-label">ANALYSE RÉSEAU</span>
+<span class="c-comment"># Capture réseau avec tcpdump</span>
+<span class="c-cmd">tcpdump</span> <span class="c-flag">-i eth0 -w</span> <span class="c-arg">capture.pcap</span>
+
+<span class="c-comment"># Filtrer HTTP uniquement</span>
+<span class="c-cmd">tcpdump</span> <span class="c-flag">-i eth0 port</span> <span class="c-arg">80</span>
+
+<span class="c-comment"># Wireshark - analyse visuelle</span>
+<span class="c-cmd">wireshark</span> <span class="c-arg">capture.pcap</span>
+
+<span class="c-comment"># Voir ses interfaces réseau</span>
+<span class="c-cmd">ip a</span>
+<span class="c-cmd">ifconfig</span>
+
+<span class="c-comment"># Table ARP (MAC → IP)</span>
+<span class="c-cmd">arp -a</span>
+
+<span class="c-comment"># Route table</span>
+<span class="c-cmd">ip route show</span></div>
+        <div class="alert-box warn reveal">
+          <span class="alert-icon">⚡</span>
+          <div class="alert-text"><strong>ARP Spoofing :</strong> Technique MITM (Man-In-The-Middle) qui empoisonne la table ARP pour intercepter le trafic. Outil : <code>arpspoof</code>. Détection : <code>arp -a</code> + IDS.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 04 : SCANNING -->
+<section id="scanning" class="cours-section">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 04</div>
+    <div class="section-eyebrow">ENUMÉRATION ACTIVE</div>
+    <h2 class="section-title reveal">SCANNING & ENUMÉRATION</h2>
+    <div class="content-grid">
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">📡 NMAP — L'OUTIL ROI</div>
+          <div class="code-block" style="margin:0">
+<span class="c-comment"># Scan rapide top 1000 ports</span>
+<span class="c-cmd">nmap</span> <span class="c-arg">target.com</span>
+
+<span class="c-comment"># SYN scan (stealth) + version + OS</span>
+<span class="c-cmd">nmap</span> <span class="c-flag">-sS -sV -O</span> <span class="c-arg">target.com</span>
+
+<span class="c-comment"># Scan tous les ports (1-65535)</span>
+<span class="c-cmd">nmap</span> <span class="c-flag">-p-</span> <span class="c-arg">target.com</span>
+
+<span class="c-comment"># Scripts NSE vuln scan</span>
+<span class="c-cmd">nmap</span> <span class="c-flag">--script vuln</span> <span class="c-arg">target.com</span>
+
+<span class="c-comment"># Scan réseau entier</span>
+<span class="c-cmd">nmap</span> <span class="c-flag">-sn</span> <span class="c-arg">192.168.1.0/24</span>
+
+<span class="c-comment"># Evasion IDS (fragmentation)</span>
+<span class="c-cmd">nmap</span> <span class="c-flag">-f -D RND:10</span> <span class="c-arg">target.com</span>
+
+<span class="c-out">PORT   STATE  SERVICE  VERSION
+22/tcp open   ssh      OpenSSH 8.9
+80/tcp open   http     Apache 2.4.54
+443/tcp open  https    nginx 1.22</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">📁 GOBUSTER — DIRECTORY BRUTE-FORCE</div>
+          <div class="code-block" style="margin:0">
+<span class="c-comment"># Directory scan</span>
+<span class="c-cmd">gobuster dir</span> <span class="c-flag">-u</span> <span class="c-arg">http://target.com</span> \
+  <span class="c-flag">-w</span> <span class="c-arg">/usr/share/wordlists/dirb/common.txt</span>
+
+<span class="c-comment"># Avec extensions</span>
+<span class="c-cmd">gobuster dir</span> <span class="c-flag">-u</span> <span class="c-arg">http://target.com</span> \
+  <span class="c-flag">-x</span> <span class="c-arg">php,html,txt,bak</span> \
+  <span class="c-flag">-w</span> <span class="c-arg">dirbuster-medium.txt</span>
+
+<span class="c-comment"># Subdomain enum</span>
+<span class="c-cmd">gobuster dns</span> <span class="c-flag">-d</span> <span class="c-arg">target.com</span> \
+  <span class="c-flag">-w</span> <span class="c-arg">subdomains.txt</span>
+
+<span class="c-out">Found: /admin (Status: 200)
+Found: /backup (Status: 403)
+Found: /login.php (Status: 200)</span></div>
+        </div>
+        <div class="code-block reveal">
+          <span class="cb-label">NIKTO — WEB VULNS</span>
+<span class="c-comment"># Scan complet Nikto</span>
+<span class="c-cmd">nikto</span> <span class="c-flag">-h</span> <span class="c-arg">http://target.com</span>
+<span class="c-cmd">nikto</span> <span class="c-flag">-h</span> <span class="c-arg">target.com</span> <span class="c-flag">-port 443 -ssl</span>
+
+<span class="c-comment"># WhatWeb - fingerprinting</span>
+<span class="c-cmd">whatweb</span> <span class="c-arg">target.com</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 05 : VULNÉRABILITÉS WEB -->
+<section id="vulns" class="cours-section hex-bg">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 05</div>
+    <div class="section-eyebrow">OWASP TOP 10</div>
+    <h2 class="section-title reveal">VULNÉRABILITÉS WEB CRITIQUES</h2>
+    <div class="content-grid">
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">💉 SQL INJECTION (SQLi)</div>
+          <p style="margin-bottom:0.8rem;font-size:0.9rem">Injection de code SQL dans les champs de saisie pour manipuler la base de données.</p>
+          <div class="code-block" style="margin:0.5rem 0">
+<span class="c-comment"># Payload basique (bypass login)</span>
+<span class="c-arg">admin'--</span>
+<span class="c-arg">' OR '1'='1</span>
+<span class="c-arg">'; DROP TABLE users;--</span>
+
+<span class="c-comment"># SQLMap automatisé</span>
+<span class="c-cmd">sqlmap</span> <span class="c-flag">-u</span> <span class="c-arg">"http://target.com/page?id=1"</span> \
+  <span class="c-flag">--dbs --dump</span></div>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🖥️ XSS — CROSS-SITE SCRIPTING</div>
+          <ul>
+            <li><strong>Reflected XSS</strong> — Payload dans l'URL, exécuté immédiatement.</li>
+            <li><strong>Stored XSS</strong> — Payload stocké en DB, déclenché à chaque visite.</li>
+            <li><strong>DOM XSS</strong> — Manipulation du DOM côté client.</li>
+          </ul>
+          <div class="code-block" style="margin-top:0.5rem">
+<span class="c-arg">&lt;script&gt;alert('XSS')&lt;/script&gt;</span>
+<span class="c-arg">&lt;img src=x onerror=alert(1)&gt;</span>
+<span class="c-arg">&lt;svg onload=alert(document.cookie)&gt;</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🔑 OWASP TOP 10 (2021)</div>
+          <ul>
+            <li><strong>A01 — Broken Access Control</strong> : IDOR, privilege escalation</li>
+            <li><strong>A02 — Cryptographic Failures</strong> : MD5, HTTP, mots de passe en clair</li>
+            <li><strong>A03 — Injection</strong> : SQLi, NoSQLi, Command Injection</li>
+            <li><strong>A04 — Insecure Design</strong> : Architecture faillible</li>
+            <li><strong>A05 — Security Misconfiguration</strong> : Default creds, CORS ouvert</li>
+            <li><strong>A06 — Vulnerable Components</strong> : Libs obsolètes (jQuery, Log4j)</li>
+            <li><strong>A07 — Auth Failures</strong> : Weak passwords, session issues</li>
+            <li><strong>A08 — Software Integrity</strong> : CI/CD poisoning</li>
+            <li><strong>A09 — Logging Failures</strong> : Pas de logs = pas de détection</li>
+            <li><strong>A10 — SSRF</strong> : Accès aux services internes via le serveur</li>
+          </ul>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🎯 AUTRES VULNÉRABILITÉS CLÉS</div>
+          <ul>
+            <li><strong>LFI</strong> — Local File Inclusion : <code>?page=../../etc/passwd</code></li>
+            <li><strong>RFI</strong> — Remote File Inclusion : inclusion d'un fichier externe.</li>
+            <li><strong>CSRF</strong> — Cross-Site Request Forgery : forcer une action.</li>
+            <li><strong>IDOR</strong> — Insecure Direct Object Reference : <code>/user?id=2</code></li>
+            <li><strong>XXE</strong> — XML External Entity : lire fichiers via XML.</li>
+            <li><strong>Command Injection</strong> : <code>; whoami</code>, <code>| id</code></li>
+          </ul>
+        </div>
+        <div class="alert-box success reveal">
+          <span class="alert-icon">🛠️</span>
+          <div class="alert-text"><strong>Burp Suite</strong> est l'outil indispensable pour tester les vulnérabilités web : proxy HTTP, scanner, intruder, repeater. Lab gratuit : <strong>PortSwigger Web Security Academy</strong>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 08 : PASSWORDS -->
+<section id="passwords" class="cours-section">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 08</div>
+    <div class="section-eyebrow">CRACKING & AUTH</div>
+    <h2 class="section-title reveal">MOTS DE PASSE & HACHAGE</h2>
+    <div class="content-grid">
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🔒 TYPES DE HACHAGE</div>
+          <table class="cheat-table">
+            <tr><th>ALGORITHME</th><th>LONGUEUR</th><th>SÉCURITÉ</th></tr>
+            <tr><td class="cmd">MD5</td><td>128 bits</td><td class="desc" style="color:var(--red)">❌ Cassé</td></tr>
+            <tr><td class="cmd">SHA-1</td><td>160 bits</td><td class="desc" style="color:var(--red)">❌ Faible</td></tr>
+            <tr><td class="cmd">SHA-256</td><td>256 bits</td><td class="desc" style="color:var(--orange)">⚠️ Moyen</td></tr>
+            <tr><td class="cmd">bcrypt</td><td>variable</td><td class="desc" style="color:var(--green)">✅ Bon</td></tr>
+            <tr><td class="cmd">Argon2</td><td>variable</td><td class="desc" style="color:var(--green)">✅ Excellent</td></tr>
+          </table>
+        </div>
+        <div class="code-block reveal">
+          <span class="cb-label">HASHCAT</span>
+<span class="c-comment"># Identifier le hash</span>
+<span class="c-cmd">hashid</span> <span class="c-arg">"5f4dcc3b5aa765d61d8327deb882cf99"</span>
+
+<span class="c-comment"># Cracker MD5 avec wordlist</span>
+<span class="c-cmd">hashcat</span> <span class="c-flag">-m 0 -a 0</span> <span class="c-arg">hash.txt rockyou.txt</span>
+
+<span class="c-comment"># SHA-256 bruteforce</span>
+<span class="c-cmd">hashcat</span> <span class="c-flag">-m 1400 -a 3</span> <span class="c-arg">hash.txt ?a?a?a?a?a?a</span>
+
+<span class="c-comment"># John the Ripper</span>
+<span class="c-cmd">john</span> <span class="c-flag">--wordlist=</span><span class="c-arg">rockyou.txt hash.txt</span>
+
+<span class="c-comment"># Hydra - brute SSH</span>
+<span class="c-cmd">hydra</span> <span class="c-flag">-l</span> <span class="c-arg">admin</span> <span class="c-flag">-P</span> <span class="c-arg">rockyou.txt</span> \
+  <span class="c-arg">target.com</span> <span class="c-flag">ssh</span></div>
+      </div>
+      <div>
+        <div class="section-eyebrow" style="margin-bottom:1rem">COMPÉTENCES RECOMMANDÉES</div>
+        <div class="skill-bars reveal" id="skill-bars">
+          <div class="skill-row"><div class="skill-header"><span class="skill-label">Linux & Bash</span><span class="skill-pct">90%</span></div><div class="skill-track"><div class="skill-fill" data-w="90"></div></div></div>
+          <div class="skill-row"><div class="skill-header"><span class="skill-label">Réseaux TCP/IP</span><span class="skill-pct">85%</span></div><div class="skill-track"><div class="skill-fill" data-w="85"></div></div></div>
+          <div class="skill-row"><div class="skill-header"><span class="skill-label">Nmap & Scanning</span><span class="skill-pct">80%</span></div><div class="skill-track"><div class="skill-fill" data-w="80"></div></div></div>
+          <div class="skill-row"><div class="skill-header"><span class="skill-label">Web App Security</span><span class="skill-pct">75%</span></div><div class="skill-track"><div class="skill-fill" data-w="75"></div></div></div>
+          <div class="skill-row"><div class="skill-header"><span class="skill-label">Metasploit</span><span class="skill-pct">70%</span></div><div class="skill-track"><div class="skill-fill" data-w="70"></div></div></div>
+          <div class="skill-row"><div class="skill-header"><span class="skill-label">Python / Scripting</span><span class="skill-pct">65%</span></div><div class="skill-track"><div class="skill-fill" data-w="65"></div></div></div>
+          <div class="skill-row"><div class="skill-header"><span class="skill-label">Cryptographie</span><span class="skill-pct">60%</span></div><div class="skill-track"><div class="skill-fill" data-w="60"></div></div></div>
+        </div>
+        <div class="info-block reveal" style="margin-top:1.5rem">
+          <div class="info-block-title">🛡️ BONNE POLITIQUE DE MDP</div>
+          <ul>
+            <li>Minimum 16 caractères (+ = meilleur)</li>
+            <li>Mélange : majuscules, minuscules, chiffres, symboles</li>
+            <li>Unique par service → utiliser un <strong>Password Manager</strong></li>
+            <li>Activer le <strong>MFA/2FA</strong> partout</li>
+            <li>Ne jamais stocker en MD5 ou SHA-1 — utiliser <strong>bcrypt/Argon2</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 11 : OUTILS -->
+<section id="outils" class="cours-section hex-bg">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 11</div>
+    <div class="section-eyebrow">ARSENAL OFFENSIF</div>
+    <h2 class="section-title reveal">TOP OUTILS KALI LINUX</h2>
+    <p class="section-desc reveal">Les outils incontournables de chaque pentesteur — catégorisés par phase d'attaque.</p>
+    <div class="tools-grid reveal">
+      <div class="tool-card"><div class="tool-cat">RECON</div><div class="tool-name">Nmap</div><div class="tool-desc">Scanner de ports et de services, scripts NSE.</div></div>
+      <div class="tool-card"><div class="tool-cat">RECON</div><div class="tool-name">theHarvester</div><div class="tool-desc">Collecte emails, subdomains, IPs depuis sources OSINT.</div></div>
+      <div class="tool-card"><div class="tool-cat">RECON</div><div class="tool-name">Maltego</div><div class="tool-desc">Cartographie visuelle de relations et entités.</div></div>
+      <div class="tool-card"><div class="tool-cat">WEB</div><div class="tool-name">Burp Suite</div><div class="tool-desc">Proxy HTTP, scanner de vulnérabilités web.</div></div>
+      <div class="tool-card"><div class="tool-cat">WEB</div><div class="tool-name">Gobuster</div><div class="tool-desc">Brute-force de répertoires et sous-domaines.</div></div>
+      <div class="tool-card"><div class="tool-cat">WEB</div><div class="tool-name">SQLMap</div><div class="tool-desc">Détection et exploitation automatique SQLi.</div></div>
+      <div class="tool-card"><div class="tool-cat">WEB</div><div class="tool-name">Nikto</div><div class="tool-desc">Scanner de vulnérabilités web côté serveur.</div></div>
+      <div class="tool-card"><div class="tool-cat">WEB</div><div class="tool-name">WhatWeb</div><div class="tool-desc">Fingerprinting de technologies web.</div></div>
+      <div class="tool-card"><div class="tool-cat">EXPLOIT</div><div class="tool-name">Metasploit</div><div class="tool-desc">Framework d'exploitation — msfconsole, Meterpreter.</div></div>
+      <div class="tool-card"><div class="tool-cat">EXPLOIT</div><div class="tool-name">msfvenom</div><div class="tool-desc">Génération de payloads et shellcodes.</div></div>
+      <div class="tool-card"><div class="tool-cat">PASSWORD</div><div class="tool-name">Hashcat</div><div class="tool-desc">Cracking GPU ultra-rapide (MD5, SHA, bcrypt…).</div></div>
+      <div class="tool-card"><div class="tool-cat">PASSWORD</div><div class="tool-name">John the Ripper</div><div class="tool-desc">Cracking CPU polyvalent, formats multiples.</div></div>
+      <div class="tool-card"><div class="tool-cat">PASSWORD</div><div class="tool-name">Hydra</div><div class="tool-desc">Brute-force en ligne : SSH, FTP, HTTP, RDP.</div></div>
+      <div class="tool-card"><div class="tool-cat">RÉSEAU</div><div class="tool-name">Wireshark</div><div class="tool-desc">Analyse et capture de trafic réseau.</div></div>
+      <div class="tool-card"><div class="tool-cat">RÉSEAU</div><div class="tool-name">Netcat</div><div class="tool-desc">Couteau suisse réseau — shells, pivoting.</div></div>
+      <div class="tool-card"><div class="tool-cat">WIFI</div><div class="tool-name">Aircrack-ng</div><div class="tool-desc">Suite audit WiFi — handshake WPA2, WPS.</div></div>
+      <div class="tool-card"><div class="tool-cat">SOCIAL</div><div class="tool-name">SET</div><div class="tool-desc">Social Engineer Toolkit — phishing, payloads.</div></div>
+      <div class="tool-card"><div class="tool-cat">MISC</div><div class="tool-name">CyberChef</div><div class="tool-desc">Encodage/décodage, crypto, analyse de données.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 12 : CARRIÈRE -->
+<section id="rapport" class="cours-section">
+  <div class="section-inner">
+    <div class="section-badge">📍 MODULE 12</div>
+    <div class="section-eyebrow">DEVENIR PROFESSIONNEL</div>
+    <h2 class="section-title reveal">CERTIFICATIONS & CARRIÈRE</h2>
+    <div class="content-grid">
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🏆 CERTIFICATIONS RECOMMANDÉES</div>
+          <div class="phases">
+            <div class="phase"><div class="phase-num">①</div><div class="phase-body"><div class="phase-name">CompTIA Security+</div><div class="phase-text">Fondamentaux — idéale pour débuter dans le secteur.</div></div></div>
+            <div class="phase"><div class="phase-num">②</div><div class="phase-body"><div class="phase-name">CEH — Certified Ethical Hacker</div><div class="phase-text">EC-Council — reconnue mondialement, orientée pentest.</div></div></div>
+            <div class="phase"><div class="phase-num">③</div><div class="phase-body"><div class="phase-name">OSCP — Offensive Security</div><div class="phase-text">La plus respectée — 24h de pentest en conditions réelles.</div></div></div>
+            <div class="phase"><div class="phase-num">④</div><div class="phase-body"><div class="phase-name">PNPT — TCM Security</div><div class="phase-text">Abordable, pratique, idéale pour débutants avancés.</div></div></div>
+          </div>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">💰 BUG BOUNTY PLATFORMS</div>
+          <ul>
+            <li><strong>HackerOne</strong> — Plus grande plateforme mondiale.</li>
+            <li><strong>Bugcrowd</strong> — Bons programmes privés.</li>
+            <li><strong>YesWeHack</strong> — Leader européen.</li>
+            <li><strong>Intigriti</strong> — Programmes belges/EU.</li>
+            <li><strong>Open Bug Bounty</strong> — Programmes publics gratuits.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="info-block reveal">
+          <div class="info-block-title">🎮 LABS D'ENTRAÎNEMENT GRATUITS</div>
+          <ul>
+            <li><strong>TryHackMe</strong> — Parfait pour débutants, guidé.</li>
+            <li><strong>HackTheBox</strong> — Niveau intermédiaire/avancé.</li>
+            <li><strong>PortSwigger Web Academy</strong> — Web vulns only, excellent.</li>
+            <li><strong>PentesterLab</strong> — Web & Binary exploitation.</li>
+            <li><strong>VulnHub</strong> — VMs vulnérables à télécharger.</li>
+            <li><strong>DVWA</strong> — Damn Vulnerable Web App (local).</li>
+          </ul>
+        </div>
+        <div class="info-block reveal">
+          <div class="info-block-title">📋 STRUCTURE D'UN PENTEST REPORT</div>
+          <ul>
+            <li><strong>Executive Summary</strong> — Résumé non-technique pour le management.</li>
+            <li><strong>Scope & Methodology</strong> — Ce qui a été testé et comment.</li>
+            <li><strong>Findings</strong> — Chaque vulnérabilité avec : CVSS score, description, preuve (screenshot), impact, recommandation.</li>
+            <li><strong>Risk Rating</strong> — Critical / High / Medium / Low / Info.</li>
+            <li><strong>Remediation Plan</strong> — Actions prioritaires.</li>
+          </ul>
+        </div>
+        <div class="alert-box success reveal">
+          <span class="alert-icon">🚀</span>
+          <div class="alert-text"><strong>Conseil Skyler :</strong> Commence par TryHackMe → HackTheBox → OSCP. Documente tout dans un blog/GitHub. Le portfolio vaut plus que le diplôme en cybersécurité.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="section-inner">
+    <div class="section-eyebrow">TEST TES CONNAISSANCES</div>
+    <h2 class="section-title reveal">QUIZ CYBERSÉCURITÉ</h2>
+    <div class="quiz-container reveal">
+      <div id="quiz-content">
+        <div class="quiz-header">
+          <span id="quiz-info">QUESTION 1 / 15</span>
+          <span id="quiz-score-display">SCORE : 0</span>
+        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-prog" style="width:6.66%"></div></div>
+        <div class="quiz-question" id="quiz-q"></div>
+        <div class="quiz-options" id="quiz-opts"></div>
+        <div class="quiz-feedback" id="quiz-fb"></div>
+        <button class="quiz-next" id="quiz-next-btn">QUESTION SUIVANTE →</button>
+      </div>
+      <div class="quiz-score" id="quiz-final" style="display:none">
+        <span class="score-num" id="final-score"></span>
+        <div class="score-label">SCORE FINAL / 15</div>
+        <div style="margin-top:1.5rem;font-family:'Share Tech Mono',monospace;font-size:0.85rem;color:var(--text-dim)" id="final-msg"></div>
+        <button class="quiz-next" style="display:block;margin-top:1.5rem" onclick="restartQuiz()">↺ RECOMMENCER</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">CYBERSEC ACADEMY</span>
+  <div class="footer-links">
+    <a href="#fondamentaux">Fondamentaux</a>
+    <a href="#recon">Reconnaissance</a>
+    <a href="#scanning">Scanning</a>
+    <a href="#vulns">Web Vulns</a>
+    <a href="#outils">Outils</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+  <div class="footer-text">
+    BY SKYLER SNOBER // CYBERSEC ACADEMY 2026<br>
+    ⚠️ À DES FINS ÉDUCATIVES UNIQUEMENT — TESTER UNIQUEMENT SUR SES PROPRES SYSTÈMES<br>
+    <span style="color:rgba(255,255,255,0.15)">[ HACK THE PLANET — ETHICALLY ]</span>
+  </div>
+</footer>
+
+<!-- AUDIO CONTROL -->
+<div id="audio-ctrl" title="Son on/off">🔊</div>
+
+<script>
+/* ═══════════════════════════
+   MATRIX RAIN
+═══════════════════════════ */
+(function(){
+  const c = document.getElementById('matrix-canvas');
+  const ctx = c.getContext('2d');
+  let W, H, cols, drops;
+  const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ01アABCDEF0x<>/{}[]=+-*.#@!?';
+
+  function init(){
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
+    cols = Math.floor(W/16);
+    drops = Array(cols).fill(0);
+  }
+  init();
+  window.addEventListener('resize', init);
+
+  function draw(){
+    ctx.fillStyle = 'rgba(6,6,12,0.05)';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#00ff41';
+    ctx.font = '14px Share Tech Mono';
+    drops.forEach((y,i)=>{
+      const ch = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillStyle = i%5===0 ? '#00d4ff' : '#00ff41';
+      ctx.fillText(ch, i*16, y*16);
+      if(y*16 > H && Math.random()>0.975) drops[i]=0;
+      drops[i]++;
+    });
+  }
+  setInterval(draw, 50);
+})();
+
+/* ═══════════════════════════
+   AUDIO AMBIANT (Web Audio API)
+═══════════════════════════ */
+let audioCtx, playing = false, nodes=[];
+const btn = document.getElementById('audio-ctrl');
+
+function buildAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  const master = audioCtx.createGain();
+  master.gain.value = 0.12;
+  master.connect(audioCtx.destination);
+
+  // Drone bass
+  function drone(freq, detune=0, vol=0.3){
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq;
+    osc.detune.value = detune;
+    g.gain.value = vol;
+    osc.connect(g); g.connect(master);
+    osc.start();
+    nodes.push(osc,g);
+    return osc;
+  }
+
+  // Pads
+  drone(55, 0, 0.2);
+  drone(55, 8, 0.15);
+  drone(110, -5, 0.1);
+  drone(82.4, 0, 0.08);
+
+  // Filter sweep
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 400;
+  filter.Q.value = 8;
+  master.disconnect();
+  const osc2 = audioCtx.createOscillator();
+  const g2 = audioCtx.createGain();
+  osc2.type = 'sawtooth'; osc2.frequency.value = 55; g2.gain.value = 0.2;
+  osc2.connect(g2); g2.connect(filter); filter.connect(audioCtx.destination);
+
+  const masterNode = audioCtx.createGain();
+  masterNode.gain.value = 0.1;
+  nodes.forEach(n=>{ if(n.connect) try{n.disconnect();n.connect(masterNode);}catch(e){} });
+  masterNode.connect(audioCtx.destination);
+  filter.connect(masterNode);
+  masterNode.connect(audioCtx.destination);
+
+  // LFO filter sweep
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  lfo.frequency.value = 0.08;
+  lfoGain.gain.value = 200;
+  lfo.connect(lfoGain);
+  lfoGain.connect(filter.frequency);
+  lfo.start();
+
+  // Glitch pulses
+  function glitch(){
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = 200 + Math.random()*1800;
+    g.gain.value = 0;
+    g.gain.setTargetAtTime(0.03, audioCtx.currentTime, 0.005);
+    g.gain.setTargetAtTime(0, audioCtx.currentTime+0.05, 0.02);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+0.15);
+    setTimeout(glitch, 800 + Math.random()*4000);
+  }
+  glitch();
+}
+
+btn.addEventListener('click', ()=>{
+  buildAudio();
+  if(!playing){
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    btn.textContent='🔇'; btn.classList.remove('muted');
+    playing=true;
+  } else {
+    audioCtx.suspend();
+    btn.textContent='🔊'; btn.classList.add('muted');
+    playing=false;
+  }
+});
+
+/* ═══════════════════════════
+   SCROLL REVEAL
+═══════════════════════════ */
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+reveals.forEach(r=>revealObs.observe(r));
+
+/* ═══════════════════════════
+   MODULE CARDS ANIMATION
+═══════════════════════════ */
+const cards = document.querySelectorAll('.module-card');
+const cardObs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{ if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('visible'),i*80); } });
+},{threshold:0.1});
+cards.forEach(c=>cardObs.observe(c));
+
+/* ═══════════════════════════
+   SKILL BARS
+═══════════════════════════ */
+const skillBars = document.querySelectorAll('.skill-fill');
+const skillObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      skillBars.forEach(b=>{ b.style.width = b.dataset.w+'%'; });
+      skillObs.disconnect();
+    }
+  });
+},{threshold:0.5});
+const sb = document.getElementById('skill-bars');
+if(sb) skillObs.observe(sb);
+
+/* ═══════════════════════════
+   COUNTER ANIMATION
+═══════════════════════════ */
+const counters = document.querySelectorAll('[data-count]');
+const countObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const target = +e.target.dataset.count;
+      let current = 0;
+      const step = target/60;
+      const t = setInterval(()=>{
+        current += step;
+        e.target.textContent = current>=target ? target : Math.floor(current);
+        if(current>=target){ e.target.textContent=target; clearInterval(t); }
+      },16);
+      countObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.5});
+counters.forEach(c=>countObs.observe(c));
+
+/* ═══════════════════════════
+   QUIZ
+═══════════════════════════ */
+const questions = [
+  {q:"Qu'est-ce que la 'CIA Triad' en cybersécurité ?",opts:["CPU, Internet, Antivirus","Confidentialité, Intégrité, Disponibilité","Chiffrement, Intrusion, Audit","Code, Infrastructure, Architecture"],ans:1,exp:"La CIA Triad représente les 3 piliers : Confidentiality, Integrity, Availability."},
+  {q:"Quel type de scan Nmap envoie un paquet SYN sans compléter la connexion TCP ?",opts:["SYN scan (-sS)","Connect scan (-sT)","UDP scan (-sU)","FIN scan (-sF)"],ans:0,exp:"Le SYN scan (-sS) est dit 'stealth' car il n'établit pas la connexion complète."},
+  {q:"Qu'est-ce qu'une injection SQL (SQLi) ?",opts:["Un virus qui infecte les bases de données","Injection de code SQL malveillant dans une entrée utilisateur","Un scan de ports automatisé","Un type d'attaque WiFi"],ans:1,exp:"La SQLi injecte du code SQL dans les inputs pour manipuler la base de données."},
+  {q:"Quel outil est principalement utilisé pour le brute-force de répertoires web ?",opts:["Nmap","Wireshark","Gobuster","Aircrack-ng"],ans:2,exp:"Gobuster est spécialisé dans le brute-force de dirs, fichiers et sous-domaines."},
+  {q:"Qu'est-ce qu'un 'Zero-Day' ?",opts:["Un malware qui s'active à minuit","Une vulnérabilité inconnue du vendeur, sans patch disponible","Un exploit qui fonctionne 0 fois","Un type de DDoS"],ans:1,exp:"Un 0-day est une vulnérabilité non encore connue ni patchée par le vendeur."},
+  {q:"Lequel de ces algorithmes de hachage est considéré comme sécurisé pour les mots de passe ?",opts:["MD5","SHA-1","bcrypt","SHA-256 seul"],ans:2,exp:"bcrypt (et Argon2) sont conçus pour être lents et résistants au brute-force GPU."},
+  {q:"Quel port est utilisé par défaut par SSH ?",opts:["21","22","23","80"],ans:1,exp:"SSH utilise le port 22 par défaut. FTP=21, Telnet=23, HTTP=80."},
+  {q:"Qu'est-ce que l'OSINT ?",opts:["Open Source Intelligence — collecte d'infos publiques","Un outil de hacking","Un type de malware","Un protocole réseau"],ans:0,exp:"OSINT = Open Source Intelligence : renseignement à partir de sources publiques légales."},
+  {q:"Dans le modèle OSI, quelle couche gère les adresses IP ?",opts:["Couche 2 (Liaison)","Couche 3 (Réseau)","Couche 4 (Transport)","Couche 7 (Application)"],ans:1,exp:"La couche 3 (Réseau) gère les adresses IP et le routage."},
+  {q:"Qu'est-ce qu'un XSS stocké (Stored XSS) ?",opts:["Un XSS présent dans l'URL uniquement","Un payload XSS sauvegardé en base de données, déclenché à chaque visite","Un XSS qui modifie le DOM sans serveur","Un XSS via un fichier PDF"],ans:1,exp:"Le Stored XSS est persistant : le payload est stocké en DB et s'exécute chez chaque visiteur."},
+  {q:"Quel outil Kali est utilisé pour capturer des handshakes WiFi WPA2 ?",opts:["Hydra","Aircrack-ng","Metasploit","SQLMap"],ans:1,exp:"Aircrack-ng (avec airodump-ng) capture les handshakes WPA2 pour les cracker."},
+  {q:"Qu'est-ce qu'une attaque MITM (Man-In-The-Middle) ?",opts:["Un attaquant qui s'interpose entre 2 parties pour intercepter/modifier le trafic","Un malware qui se cache dans la mémoire","Une attaque DDoS distribuée","Un brute-force sur SSH"],ans:0,exp:"MITM = l'attaquant se positionne entre victime et serveur pour intercepter ou modifier les échanges."},
+  {q:"Quelle commande Nmap permet de détecter le système d'exploitation cible ?",opts:["nmap -sV target","nmap -O target","nmap -p- target","nmap --script vuln target"],ans:1,exp:"Le flag -O active la détection d'OS par Nmap (OS fingerprinting)."},
+  {q:"Qu'est-ce que Metasploit ?",opts:["Un scanner de ports","Un framework d'exploitation de vulnérabilités","Un outil de cracking de mots de passe","Un proxy HTTP"],ans:1,exp:"Metasploit est le framework d'exploitation le plus utilisé en pentest."},
+  {q:"Laquelle de ces pratiques est LÉGALE pour un hacker éthique ?",opts:["Tester un système sans autorisation pour prouver sa sécurité","Publier un exploit 0-day immédiatement","Tester ses propres systèmes ou avec autorisation écrite","Scanner agressivement n'importe quel réseau public"],ans:2,exp:"Un hacker éthique agit TOUJOURS avec une autorisation écrite (contrat de pentest, bug bounty scope)."},
+];
+
+let qIdx=0, score=0;
+
+function renderQ(){
+  const q=questions[qIdx];
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-info').textContent=`QUESTION ${qIdx+1} / ${questions.length}`;
+  document.getElementById('quiz-prog').style.width=((qIdx+1)/questions.length*100)+'%';
+  document.getElementById('quiz-score-display').textContent=`SCORE : ${score}`;
+  document.getElementById('quiz-fb').textContent='';
+  document.getElementById('quiz-next-btn').style.display='none';
+  const opts=document.getElementById('quiz-opts');
+  opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-option';
+    btn.innerHTML=`<span class="option-letter">${letters[i]}</span>${o}`;
+    btn.onclick=()=>answer(i,btn);
+    opts.appendChild(btn);
+  });
+}
+
+function answer(idx,el){
+  const q=questions[qIdx];
+  const all=document.querySelectorAll('.quiz-option');
+  all.forEach(b=>b.classList.add('disabled'));
+  all.forEach((b,i)=>{ b.onclick=null; });
+  const fb=document.getElementById('quiz-fb');
+  if(idx===q.ans){
+    el.classList.add('correct'); score++;
+    fb.style.color='var(--green)';
+    fb.textContent='✓ CORRECT — '+q.exp;
+  } else {
+    el.classList.add('wrong');
+    all[q.ans].classList.add('correct');
+    fb.style.color='var(--red)';
+    fb.textContent='✗ INCORRECT — '+q.exp;
+  }
+  document.getElementById('quiz-score-display').textContent=`SCORE : ${score}`;
+  document.getElementById('quiz-next-btn').style.display=qIdx<questions.length-1?'block':'block';
+  document.getElementById('quiz-next-btn').textContent=qIdx<questions.length-1?'QUESTION SUIVANTE →':'VOIR MON SCORE →';
+}
+
+document.getElementById('quiz-next-btn').onclick=()=>{
+  qIdx++;
+  if(qIdx<questions.length){ renderQ(); }
+  else {
+    document.getElementById('quiz-content').style.display='none';
+    document.getElementById('quiz-final').style.display='block';
+    document.getElementById('final-score').textContent=`${score}/${questions.length}`;
+    const pct=score/questions.length;
+    let msg='';
+    if(pct>=0.9) msg='🏆 EXCELLENT ! Tu es prêt pour HackTheBox.';
+    else if(pct>=0.7) msg='✅ BIEN JOUÉ. Quelques révisions et tu y es.';
+    else if(pct>=0.5) msg='⚠️ MOYEN. Relis les modules et recommence.';
+    else msg='❌ ROOKIE. Commence depuis le Module 01 !';
+    document.getElementById('final-msg').textContent=msg;
+  }
+};
+
+function restartQuiz(){
+  qIdx=0; score=0;
+  document.getElementById('quiz-content').style.display='block';
+  document.getElementById('quiz-final').style.display='none';
+  renderQ();
+}
+
+renderQ();
+
+/* ═══════════════════════════
+   FLOATING PARTICLES
+═══════════════════════════ */
+const symbols=['0','1','#','$','%','&','>','<','/','{','}','[',']','=','+','*','@','!','?','~'];
+for(let i=0;i<20;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  p.style.left=Math.random()*100+'vw';
+  p.style.top=Math.random()*100+'vh';
+  const dur=8+Math.random()*20;
+  p.style.animationDuration=dur+'s';
+  p.style.animationDelay='-'+Math.random()*dur+'s';
+  p.style.opacity=Math.random()*0.2+0.05;
+  p.style.animation=`particleDrift ${dur}s ${Math.random()*dur}s linear infinite`;
+  document.body.appendChild(p);
+}
+
+/* drift keyframes via JS */
+const style=document.createElement('style');
+style.textContent=`@keyframes particleDrift{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(${Math.random()*40-20}px,${Math.random()*40-20}px) rotate(90deg);}50%{transform:translate(${Math.random()*60-30}px,${Math.random()*60-30}px) rotate(180deg);}75%{transform:translate(${Math.random()*40-20}px,${Math.random()*40-20}px) rotate(270deg);}100%{transform:translate(0,0) rotate(360deg);}}`;
+document.head.appendChild(style);
+
+/* ═══════════════════════════
+   CURSOR GLOW
+═══════════════════════════ */
+const glow=document.createElement('div');
+glow.style.cssText='position:fixed;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,65,0.04) 0%,transparent 70%);pointer-events:none;z-index:9997;transition:transform 0.1s;transform:translate(-50%,-50%);top:0;left:0;';
+document.body.appendChild(glow);
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+</script>
+</body>
+</html>
